@@ -12,7 +12,8 @@ int current_active_workspace = 1;
 void workspaceButtonCallback(GtkWidget *widget, gpointer data) {
   g_print("Button clicked %s\n", (char *)data);
   char command[64];
-  snprintf(command, sizeof(command), "/dispatch workspace %s", (char *)data);
+  //hyprctl dispatch 'hl.dsp.focus({ workspace = "5"})'
+  snprintf(command, sizeof(command), "/dispatch hl.dsp.focus({workspace=\"%s\"})", (char *)data);
   hyprlandDispatch(command);
 }
 

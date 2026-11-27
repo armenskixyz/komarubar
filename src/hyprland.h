@@ -28,12 +28,34 @@ int hyprlandConnect(enum HyprlandSocketType type) {
 
   return sock;
 }
-
 void hyprlandDispatch(const char *cmd) {
   int sock = hyprlandConnect(REQUESTS_SOCKET);
+  if (sock < 0) {
+    perror("hyprlandConnect");
+    return;
+  }
+
   printf("%s\n", cmd);
-  write(sock, cmd, strlen(cmd));
+
+  size_t len = strlen(cmd);
+  size_t sent = 0;
+  while (sent < len) {
+    ssize_t n = write(sock, cmd + sent, len - sent);
+    if (n <= 0) {
+      perror("write");
+      close(sock);
+      return;
+    }
+    sent += (size_t)n;
+  }
+
+  char reply[512];
+  ssize_t r = read(sock, reply, sizeof(reply) - 1);
+  if (r > 0) {
+    reply[r] = '\0';
+    fprintf(stderr, "hyprland reply: %s\n", reply);
+  }
+
   close(sock);
 }
-
 
